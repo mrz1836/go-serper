@@ -502,7 +502,15 @@ handler := func(c *serper.Client) http.HandlerFunc {
 			http.Error(w, "search unavailable", http.StatusBadGateway)
 			return
 		}
-		_ = json.NewEncoder(w).Encode(res.Organic)
+		body, err := json.Marshal(res.Organic)
+		if err != nil {
+			http.Error(w, "could not encode search results", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		if _, err := w.Write(body); err != nil {
+			log.Print("could not write search results")
+		}
 	}
 }(client)
 ```
