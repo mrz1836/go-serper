@@ -202,7 +202,8 @@ func TestRawBody(t *testing.T) {
 	src[0] = 'X'
 	assert.Equal(t, "abc", string(r()), "a body that had spare capacity was copied")
 
-	oneSpare := append(make([]byte, 0, 4), "abc"...)
+	oneSpare := make([]byte, 3, 4)
+	copy(oneSpare, "abc")
 	r = newRawBody(oneSpare)
 	assert.Equal(t, 3, cap(r()), "one spare byte, as a read to the declared length leaves, is clipped")
 	oneSpare[0] = 'Y'
